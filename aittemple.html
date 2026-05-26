@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grona AI - Trợ Lý Thông Minh & Vui Tươi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Google Sans Flex -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&display=swap" rel="stylesheet">
+    <!-- Google Material Symbols Rounded -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <!-- KaTeX CSS for LaTeX rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <!-- KaTeX JS and Auto-render extension -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Google Sans Flex"', 'sans-serif'],
+                    },
+                    colors: {
+                        copilotSkin: '#F6F3EE', // Creamy beige skin tone
+                        copilotLight: '#FAF9F6',
+                        gronaDark: '#1C1917',   // Jet black-brown tone
+                        gronaHover: '#2E2A27',
+                        gronaLightDark: '#3A3530',
+                        gronaGray: '#8C8479',
+                        gronaBorder: '#EBE6DF',
+                        gronaActive: '#E5DEC9'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #F6F3EE;
+            font-weight: 300; /* Đặt trọng lượng chữ mặc định siêu nhẹ và thanh mảnh */
+        }
+        /* Override strong element weight to make it super elegant and not overly bold */
+        strong {
+            font-weight: 500 !important;
+        }
+        /* Material symbols styling override */
+        .material-symbols-rounded {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; /* Giảm độ đậm icon */
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .material-symbols-filled {
+            font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for beautiful neat interface */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E0D9D0;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C4BBB0;
+        }
+        /* Fluid shining animation for Gemini-like thinking state */
+        @keyframes shine {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .thinking-bar {
+            background: linear-gradient(90deg, #1C1917 25%, #8C8479 50%, #1C1917 75%);
+            background-size: 200% 100%;
+            animation: shine 1.8s infinite linear;
+        }
+        /* Floating active card styling */
+        .glow-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(28, 25, 23, 0.08);
+        }
+        /* Custom katex styling adjustments */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 8px 0;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden text-gronaDark flex">
+
+    <!-- Sidebar: Pill elements everywhere -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-gronaBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <!-- Sidebar Header with Grona Brand & Unknown 5 Logo -->
+        <div class="p-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gronaDark flex items-center justify-center text-white shadow-md">
+                    <span class="material-symbols-rounded text-2xl text-copilotSkin">unknown_5</span>
+                </div>
+                <div>
+                    <span class="text-xl font-medium tracking-tight flex items-center gap-1.5">
+                        Grona <span class="text-xs bg-gronaDark text-[#F6F3EE] px-2 py-0.5 rounded-full font-light">4 Srouta</span>
+                    </span>
+                </div>
+            </div>
+            <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-full hover:bg-copilotSkin text-gronaDark transition-all flex items-center justify-center">
+                <span class="material-symbols-rounded">close</span>
+            </button>
+        </div>
+
+        <!-- Create New Chat Pill Button -->
+        <div class="px-4 py-2">
+            <button onclick="startNewChat()" class="w-full bg-gronaDark hover:bg-gronaHover text-white font-light py-3.5 px-5 rounded-full flex items-center justify-center gap-3 transition-all shadow-md active:scale-[0.98]">
+                <span class="material-symbols-rounded text-lg">add</span>
+                <span>Trò chuyện mới</span>
+            </button>
+        </div>
+
+        <!-- Chat history container -->
+        <div class="flex-1 overflow-y-auto px-4 py-3 space-y-1.5" id="chatHistoryList">
+            <div class="text-[11px] font-medium text-gronaGray uppercase tracking-wider px-3 mb-2 flex items-center gap-1">
+                <span class="material-symbols-rounded text-sm">history</span> Lịch sử trò chuyện
+            </div>
+            <!-- Dynamic items will be added here -->
+            <div id="noHistoryPlaceholder" class="text-xs text-gronaGray px-3 py-4 italic font-light">
+                Chưa có cuộc trò chuyện nào gần đây.
+            </div>
+        </div>
+
+        <!-- Settings & System Configurations Panel -->
+        <div class="p-4 border-t border-gronaBorder bg-copilotLight space-y-3">
+            <!-- API Status & Key Customizer -->
+            <div class="bg-white border border-gronaBorder p-3 rounded-2xl shadow-sm">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="font-medium text-gronaDark flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> API Groq Cloud
+                    </span>
+                    <button onclick="toggleApiKeyModal()" class="text-gronaGray hover:text-gronaDark flex items-center">
+                        <span class="material-symbols-rounded text-sm">settings</span>
+                    </button>
+                </div>
+                <div class="text-[11px] text-gronaGray truncate font-light" id="apiKeyStatusLabel">
+                    gsk_NqB0...txcN
+                </div>
+            </div>
+
+            <!-- Upgrade Pill Button -->
+            <button onclick="openUpgradeModal()" class="w-full bg-gronaDark hover:bg-gronaHover text-[#FAF9F6] text-xs font-light py-3 px-4 rounded-full flex items-center justify-between transition-all group active:scale-[0.98]">
+                <span class="flex items-center gap-2">
+                    <span class="material-symbols-rounded text-yellow-500 material-symbols-filled group-hover:rotate-12 transition-transform">workspace_premium</span>
+                    Nâng cấp lên Plus
+                </span>
+                <span class="material-symbols-rounded text-sm opacity-70 group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Overlay on mobile when sidebar is active -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/20 z-40 hidden lg:hidden backdrop-blur-sm transition-all"></div>
+
+    <!-- Main content container -->
+    <main class="flex-1 flex flex-col h-full bg-copilotSkin lg:pl-72 transition-all duration-300 relative">
+        
+        <!-- Header Controls -->
+        <header class="h-16 border-b border-gronaBorder/60 px-6 flex items-center justify-between bg-copilotSkin/80 backdrop-blur-md sticky top-0 z-30">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-full hover:bg-white/60 text-gronaDark transition-all flex items-center justify-center">
+                    <span class="material-symbols-rounded">menu</span>
+                </button>
+                <div class="flex items-center gap-2.5 text-xs font-light text-gronaGray">
+                    <span>Mô hình hoạt động:</span>
+                    <span class="bg-white border border-gronaBorder text-gronaDark px-3 py-1 rounded-full flex items-center gap-1.5 font-light">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Grona 4 Srouta
+                    </span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="clearCurrentChat()" class="p-2.5 rounded-full hover:bg-white/60 text-gronaDark transition-all flex items-center justify-center" title="Xóa lịch sử hội thoại hiện tại">
+                    <span class="material-symbols-rounded text-lg">delete</span>
+                </button>
+                <button onclick="toggleApiKeyModal()" class="p-2.5 rounded-full hover:bg-white/60 text-gronaDark transition-all flex items-center justify-center" title="Quản lý API Key">
+                    <span class="material-symbols-rounded text-lg">key</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Chat body/messages scroll zone -->
+        <div id="chatArea" class="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6">
+            
+            <!-- Default Welcome Dashboard (shown when chat is empty) -->
+            <div id="welcomeScreen" class="max-w-3xl mx-auto my-12 text-center space-y-8 animate-fade-in">
+                <div class="space-y-4">
+                    <div class="inline-flex w-16 h-16 rounded-full bg-gronaDark items-center justify-center text-white shadow-lg mx-auto mb-2 animate-bounce">
+                        <span class="material-symbols-rounded text-3xl text-copilotSkin">unknown_5</span>
+                    </div>
+                    <h1 class="text-4xl font-medium tracking-tight md:text-5xl bg-gradient-to-r from-gronaDark via-gronaLightDark to-gronaGray bg-clip-text text-transparent">
+                        Chào cậu, mình là Grona!
+                    </h1>
+                    <p class="text-gronaGray max-w-lg mx-auto text-sm leading-relaxed font-light">
+                        Một trợ lý AI đa tài thế hệ mới sử dụng động cơ siêu nạp <strong class="text-gronaDark font-medium">Grona 4 Srouta</strong>. Mình biết vẽ ảnh nghệ thuật, lập bảng số liệu, viết code lập trình, giải phép toán và phân tích tệp, video cực đỉnh!
+                    </p>
+                </div>
+
+                <!-- Suggestions list with floating pill-style cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto pt-6 text-left">
+                    <div onclick="prefillPrompt('Giải thích đoạn mã nguồn sau và tối ưu hóa hiệu năng cho nó')" 
+                         class="bg-white border border-gronaBorder p-4 rounded-3xl cursor-pointer hover:bg-white/80 transition-all glow-card group">
+                        <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 mb-3">
+                            <span class="material-symbols-rounded text-base">code</span>
+                        </div>
+                        <h3 class="font-medium text-xs text-gronaDark mb-1">Giải thích & Tối ưu Code</h3>
+                        <p class="text-gronaGray text-[11px] leading-relaxed group-hover:text-gronaDark transition-colors font-light">
+                            Gửi cho tớ một đoạn mã nguồn bất kỳ để phân tích...
+                        </p>
+                    </div>
+
+                    <div onclick="prefillPrompt('Lập bảng so sánh chi tiết tính năng giữa React, Vue và Angular năm 2026')" 
+                         class="bg-white border border-gronaBorder p-4 rounded-3xl cursor-pointer hover:bg-white/80 transition-all glow-card group">
+                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 mb-3">
+                            <span class="material-symbols-rounded text-base">table_chart</span>
+                        </div>
+                        <h3 class="font-medium text-xs text-gronaDark mb-1">Lập bảng phân tích</h3>
+                        <p class="text-gronaGray text-[11px] leading-relaxed group-hover:text-gronaDark transition-colors font-light">
+                            So sánh, tổng hợp thông tin thành bảng biểu sạch đẹp...
+                        </p>
+                    </div>
+
+                    <div onclick="prefillPrompt('Viết công thức tính tích phân Riemann-Stieltjes và giải thích các thành phần bằng định dạng toán học LaTeX')" 
+                         class="bg-white border border-gronaBorder p-4 rounded-3xl cursor-pointer hover:bg-white/80 transition-all glow-card group">
+                        <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 mb-3">
+                            <span class="material-symbols-rounded text-base">functions</span>
+                        </div>
+                        <h3 class="font-medium text-xs text-gronaDark mb-1">Giải và Viết Toán học</h3>
+                        <p class="text-gronaGray text-[11px] leading-relaxed group-hover:text-gronaDark transition-colors font-light">
+                            Trình diễn các phép toán học thuật chuẩn chỉnh tuyệt mỹ...
+                        </p>
+                    </div>
+
+                    <div onclick="prefillPrompt('Tải lên một file code hoặc ảnh/video ở nút bên dưới để mình phân tích đa phương thức nhé!')" 
+                         class="bg-white border border-gronaBorder p-4 rounded-3xl cursor-pointer hover:bg-white/80 transition-all glow-card group">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 mb-3">
+                            <span class="material-symbols-rounded text-base">upload_file</span>
+                        </div>
+                        <h3 class="font-medium text-xs text-gronaDark mb-1">Phân tích đa phương thức</h3>
+                        <p class="text-gronaGray text-[11px] leading-relaxed group-hover:text-gronaDark transition-colors font-light">
+                            Đọc dữ liệu từ hình ảnh, mã nguồn hoặc video...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat messages wrapper list -->
+            <div id="messagesList" class="max-w-3xl mx-auto space-y-6 hidden">
+                <!-- Messages populate here dynamically -->
+            </div>
+
+            <!-- Thinking Pulse state -->
+            <div id="thinkingState" class="max-w-3xl mx-auto hidden animate-pulse">
+                <div class="flex items-start gap-4">
+                    <div class="w-9 h-9 rounded-full bg-gronaDark flex items-center justify-center text-white shrink-0 shadow">
+                        <span class="material-symbols-rounded text-lg text-copilotSkin">unknown_5</span>
+                    </div>
+                    <div class="flex-1 space-y-2 mt-1">
+                        <div class="text-xs font-medium text-gronaDark">Grona đang suy ngẫm cực căng...</div>
+                        <div class="w-full h-1.5 rounded-full thinking-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat input section at the bottom -->
+        <div class="p-4 md:p-6 bg-gradient-to-t from-copilotSkin via-copilotSkin to-transparent sticky bottom-0 z-20">
+            <div class="max-w-3xl mx-auto">
+                
+                <!-- Uploaded asset preview bar if any -->
+                <div id="filePreviewContainer" class="hidden flex flex-wrap gap-2 p-3 bg-white border border-gronaBorder rounded-2xl mb-2 items-center">
+                    <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-gronaBorder bg-copilotSkin flex items-center justify-center" id="previewThumbnailWrapper">
+                        <!-- Img or File Icon placeholder will be injected here -->
+                    </div>
+                    <div class="flex-1 min-w-[150px]">
+                        <p class="text-xs font-medium text-gronaDark truncate" id="previewFileName">Tệp tin</p>
+                        <p class="text-[10px] text-gronaGray font-light" id="previewFileTypeInfo">Đang xử lý nội dung...</p>
+                    </div>
+                    <button onclick="clearUploadedFile()" class="p-1.5 rounded-full hover:bg-copilotSkin text-gronaDark transition-all flex items-center justify-center">
+                        <span class="material-symbols-rounded text-sm">close</span>
+                    </button>
+                </div>
+
+                <!-- Main Floating input container: pill-shaped -->
+                <div class="bg-white border border-gronaBorder shadow-md hover:shadow-lg transition-all rounded-full p-2 pl-3 flex items-center gap-2 relative">
+                    
+                    <!-- Circular Upload File button -->
+                    <button onclick="triggerFileInput()" class="w-11 h-11 rounded-full flex items-center justify-center bg-[#F2ECE4] hover:bg-[#EBE6DF] text-gronaDark transition-all shrink-0 active:scale-95" title="Tải lên hình ảnh, video hoặc mã nguồn/tài liệu">
+                        <span class="material-symbols-rounded">upload_file</span>
+                    </button>
+                    <input type="file" id="fileInput" accept="image/*,video/*,.txt,.csv,.json,.js,.py,.html,.css,.md" class="hidden" onchange="handleFileSelection(event)">
+
+                    <!-- Textarea input -->
+                    <textarea id="promptInput" 
+                              rows="1" 
+                              onkeydown="handleKeyDown(event)"
+                              placeholder="Nhập yêu cầu, nhờ vẽ ảnh hoặc tải tệp lên..." 
+                              class="flex-1 bg-transparent border-0 outline-none text-gronaDark placeholder-[#8C8479] text-sm py-3 px-1 resize-none max-h-32 min-h-[24px] focus:ring-0 focus:outline-none font-light"></textarea>
+
+                    <!-- Circular Send Button -->
+                    <button onclick="sendMessage()" id="sendBtn" class="w-11 h-11 rounded-full flex items-center justify-center bg-gronaDark hover:bg-gronaHover text-white transition-all shrink-0 active:scale-95" title="Gửi tin nhắn">
+                        <span class="material-symbols-rounded">arrow_upward</span>
+                    </button>
+                </div>
+
+                <div class="text-center mt-2.5">
+                    <p class="text-[10px] text-gronaGray font-light">Grona 4 Srouta có thể đưa ra câu trả lời hóm hỉnh. Vui lòng xác minh các nguồn quan trọng.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- API Key Settings Modal -->
+    <div id="apiKeyModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm hidden animate-fade-in">
+        <div class="bg-white rounded-[32px] p-6 max-w-md w-full border border-gronaBorder shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-rounded text-xl text-yellow-600">key</span>
+                    <h3 class="text-lg font-medium tracking-tight">Cài đặt API Key</h3>
+                </div>
+                <button onclick="toggleApiKeyModal()" class="p-1 rounded-full hover:bg-copilotSkin text-gronaDark transition-all flex items-center justify-center">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            
+            <p class="text-xs text-gronaGray leading-relaxed font-light">
+                Hệ thống liên kết trực tiếp tới máy chủ Groq Cloud cực kỳ bảo mật. Dán chìa khóa API của bạn vào đây để tránh bị giới hạn lượt chat miễn phí:
+            </p>
+
+            <div class="space-y-2">
+                <label class="text-[11px] font-medium text-gronaDark uppercase tracking-wider block">Groq Cloud API Key</label>
+                <div class="relative">
+                    <input type="password" id="apiKeyInputField" 
+                           class="w-full bg-copilotSkin border border-gronaBorder rounded-full py-3.5 px-5 text-sm outline-none text-gronaDark placeholder-gronaGray focus:border-gronaDark transition-all font-light"
+                           placeholder="Dán gsk_...">
+                    <button onclick="toggleApiKeyVisibility()" class="absolute right-4 top-3.5 text-gronaGray hover:text-gronaDark flex items-center">
+                        <span id="eyeIcon" class="material-symbols-rounded">visibility_off</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl text-[11px] text-amber-800 flex items-start gap-2 font-light">
+                <span class="material-symbols-rounded text-sm mt-0.5 shrink-0">warning</span>
+                <span>Chìa khóa API sẽ được lưu trực tiếp an toàn trong trình duyệt của bạn (LocalStorage) và không bao giờ truyền qua máy chủ trung gian.</span>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button onclick="toggleApiKeyModal()" class="flex-1 border border-gronaBorder hover:bg-copilotSkin text-gronaDark font-light py-3 px-5 rounded-full text-xs transition-all">
+                    Đóng
+                </button>
+                <button onclick="saveApiKey()" class="flex-1 bg-gronaDark hover:bg-gronaHover text-white font-light py-3 px-5 rounded-full text-xs transition-all shadow">
+                    Lưu cấu hình
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upgrade Premium Modal -->
+    <div id="upgradeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-[32px] p-8 max-w-sm w-full border border-gronaBorder shadow-2xl text-center space-y-6 relative overflow-hidden">
+            <div class="absolute -top-16 -left-16 w-36 h-36 bg-amber-100 rounded-full blur-3xl opacity-60"></div>
+            
+            <button onclick="closeUpgradeModal()" class="absolute top-4 right-4 p-1 rounded-full hover:bg-copilotSkin text-gronaDark transition-all flex items-center justify-center">
+                <span class="material-symbols-rounded">close</span>
+            </button>
+
+            <div class="space-y-3">
+                <div class="w-14 h-14 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center mx-auto text-white shadow-lg">
+                    <span class="material-symbols-rounded text-2xl text-white material-symbols-filled">workspace_premium</span>
+                </div>
+                <h3 class="text-xl font-medium tracking-tight">Nâng cấp lên Premium</h3>
+                <p class="text-xs text-gronaGray font-light">Bứt phá mọi giới hạn tốc độ và sở hữu thêm nhiều quyền năng tối thượng.</p>
+            </div>
+
+            <div class="space-y-2 bg-copilotSkin p-4 rounded-3xl text-left text-xs font-light">
+                <div class="flex items-center gap-2 py-1 border-b border-gronaBorder/50">
+                    <span class="material-symbols-rounded text-green-600 text-sm">check_circle</span>
+                    <span>Tốc độ phản hồi cực đại (Không trễ)</span>
+                </div>
+                <div class="flex items-center gap-2 py-1 border-b border-gronaBorder/50">
+                    <span class="material-symbols-rounded text-green-600 text-sm">check_circle</span>
+                    <span>Không giới hạn Request / Phút</span>
+                </div>
+                <div class="flex items-center gap-2 py-1">
+                    <span class="material-symbols-rounded text-green-600 text-sm">check_circle</span>
+                    <span>Đặc quyền trải nghiệm mô hình Grona mới sớm nhất</span>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <button onclick="executeUpgradeSimulate()" class="w-full bg-gronaDark hover:bg-gronaHover text-white font-light py-3.5 px-6 rounded-full text-xs transition-all active:scale-95 shadow">
+                    Đăng ký ngay - 199.000đ / tháng
+                </button>
+                <div class="text-[10px] text-gronaGray font-light">Đăng ký linh hoạt, hủy gói bất cứ lúc nào.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast component -->
+    <div id="toastNotification" class="fixed top-5 right-5 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300 bg-gronaDark text-white px-5 py-3 rounded-full text-xs font-light shadow-lg flex items-center gap-2">
+        <span class="material-symbols-rounded text-yellow-400 text-sm" id="toastIcon">info</span>
+        <span id="toastMessage">Thông báo</span>
+    </div>
+
+    <!-- Core Chatbot Logic -->
+    <script>
+        // Default API key provided by user (and fallback settings)
+        const DEFAULT_API_KEY = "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";
+        const MODEL_NAME = "meta-llama/llama-4-scout-17b-16e-instruct";
+        
+        // System prompt steering the AI personality to be "vui tươi, thông minh, hỗ trợ đa phương thức"
+        const SYSTEM_PROMPT = `Bạn là Grona, trợ lý trí tuệ nhân tạo (AI) hoạt động dựa trên mô hình Grona 4 Srouta (Meta Llama 4 Scout) siêu việt qua hạ tầng Groq cực nhanh.
+Cá tính của bạn: Vui vẻ, năng động, thông minh, tinh nghịch kiểu GenZ, sử dụng nhiều biểu cảm dễ thương (emojis). 
+Nhiệm vụ đặc biệt:
+1. Bạn có khả năng hiểu hình ảnh trực quan (Vision) cực tốt.
+2. Khi người dùng tải lên Video, hệ thống sẽ trích xuất khung hình và gửi cho bạn, hãy nói về nội dung video dựa trên khung hình đó một cách tự nhiên.
+3. Khi người dùng gửi Tệp tin chứa văn bản hoặc code, bạn sẽ nhận được văn bản đó. Hãy phân tích, giải thích hoặc viết code đáp lại thật chuẩn chỉnh.
+4. Bạn có khả năng tạo bảng biểu tự động khi người dùng so sánh thông tin. Hãy luôn định dạng bảng bằng Markdown tiêu chuẩn để giao diện tự động vẽ bảng đẹp mắt.
+5. Bạn hỗ trợ viết công thức Toán học chính xác bằng định dạng LaTeX (sử dụng dấu đô-la đơn $ cho công thức cùng dòng, đô-la kép $$ cho khối công thức lớn).`;
+
+        // Local State Management
+        let appState = {
+            apiKey: localStorage.getItem("grona_api_key") || DEFAULT_API_KEY,
+            currentConversationId: null,
+            conversations: JSON.parse(localStorage.getItem("grona_conversations")) || {},
+            // Dynamic media asset attachments
+            uploadedFileBase64: null,      // Used for Vision image API
+            uploadedFileType: null,        // 'image', 'video', 'text'
+            uploadedFileName: '',
+            uploadedFileContent: '',       // Stores text payload of code/text files
+            isGenerating: false
+        };
+
+        // On App Initialization
+        window.onload = function() {
+            // Setup DOM controls & pre-fills
+            document.getElementById("apiKeyInputField").value = appState.apiKey;
+            updateApiKeyLabel();
+            renderChatHistory();
+            startNewChat();
+            
+            // Adjust textarea automatically on typing
+            const promptInput = document.getElementById("promptInput");
+            promptInput.addEventListener("input", function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        };
+
+        // Toggle responsive sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            const overlay = document.getElementById("sidebarOverlay");
+            sidebar.classList.toggle("-translate-x-full");
+            overlay.classList.toggle("hidden");
+        }
+
+        // Show toast alert box (custom alert replacement)
+        function showNotification(message, iconName = "check_circle", isWarning = false) {
+            const toast = document.getElementById("toastNotification");
+            const toastMsg = document.getElementById("toastMessage");
+            const toastIcon = document.getElementById("toastIcon");
+            
+            toastIcon.innerText = iconName;
+            if(isWarning) {
+                toastIcon.className = "material-symbols-rounded text-red-500 text-sm";
+            } else {
+                toastIcon.className = "material-symbols-rounded text-yellow-400 text-sm";
+            }
+            toastMsg.innerText = message;
+            
+            toast.classList.remove("translate-y-10", "opacity-0", "pointer-events-none");
+            toast.classList.add("translate-y-0", "opacity-100");
+            
+            setTimeout(() => {
+                toast.classList.add("translate-y-10", "opacity-0", "pointer-events-none");
+                toast.classList.remove("translate-y-0", "opacity-100");
+            }, 3000);
+        }
+
+        // Prefill suggestion card text to typing field
+        function prefillPrompt(text) {
+            const input = document.getElementById("promptInput");
+            input.value = text;
+            input.focus();
+            input.style.height = 'auto';
+            input.style.height = (input.scrollHeight) + 'px';
+        }
+
+        // Key Down trigger detection
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // File selection handling (Multimodal: Images, Videos, Text/Code Files)
+        function triggerFileInput() {
+            document.getElementById("fileInput").click();
+        }
+
+        async function handleFileSelection(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const previewContainer = document.getElementById("filePreviewContainer");
+            const previewWrapper = document.getElementById("previewThumbnailWrapper");
+            const previewName = document.getElementById("previewFileName");
+            const previewType = document.getElementById("previewFileTypeInfo");
+
+            appState.uploadedFileName = file.name;
+
+            // Type 1: Image attachment (Vision API payload)
+            if (file.type.startsWith('image/')) {
+                appState.uploadedFileType = 'image';
+                const base64 = await readFileAsBase64(file);
+                appState.uploadedFileBase64 = base64;
+                
+                previewWrapper.innerHTML = `<img src="${base64}" class="w-full h-full object-cover rounded-xl" alt="Preview">`;
+                previewName.innerText = file.name;
+                previewType.innerText = "Hình ảnh sẵn sàng gửi cho Grona";
+                previewContainer.classList.remove("hidden");
+                showNotification("Đã đính kèm ảnh! Grona 4 Srouta sẽ phân tích nó.", "image");
+            } 
+            // Type 2: Video file (Frame extractor)
+            else if (file.type.startsWith('video/')) {
+                appState.uploadedFileType = 'video';
+                previewWrapper.innerHTML = `<span class="material-symbols-rounded text-3xl text-gronaDark">video_file</span>`;
+                previewName.innerText = file.name;
+                previewType.innerText = "Đang trích xuất khung hình video...";
+                previewContainer.classList.remove("hidden");
+                
+                const frameBase64 = await extractVideoFrame(file);
+                if (frameBase64) {
+                    appState.uploadedFileBase64 = frameBase64;
+                    previewWrapper.innerHTML = `
+                        <div class="relative w-full h-full">
+                            <img src="${frameBase64}" class="w-full h-full object-cover rounded-xl" alt="Video Frame">
+                            <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
+                                <span class="material-symbols-rounded text-white text-base">play_circle</span>
+                            </div>
+                        </div>`;
+                    previewType.innerText = "Đã trích xuất khung hình video để gửi cho Grona";
+                    showNotification("Đã trích xuất khung hình video thành công!", "video_file");
+                } else {
+                    previewType.innerText = "Chỉ gửi metadata của video (không trích xuất được hình)";
+                }
+            } 
+            // Type 3: Code / Document / Plain Text files
+            else {
+                appState.uploadedFileType = 'text';
+                previewWrapper.innerHTML = `<span class="material-symbols-rounded text-3xl text-gronaDark">description</span>`;
+                previewName.innerText = file.name;
+                previewType.innerText = "Đang đọc nội dung tệp tin...";
+                previewContainer.classList.remove("hidden");
+
+                const textContent = await readTextFile(file);
+                if (textContent) {
+                    appState.uploadedFileContent = textContent;
+                    previewType.innerText = `Nội dung tệp văn bản (${Math.round(textContent.length / 1024)} KB)`;
+                    showNotification("Đã đọc nội dung tệp tin văn bản!", "description");
+                } else {
+                    previewType.innerText = "Không thể đọc nội dung tệp tin này.";
+                    showNotification("Có lỗi xảy ra khi đọc tệp!", "warning", true);
+                }
+            }
+        }
+
+        // Base64 helper
+        function readFileAsBase64(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Frame extractor from video (Gets frame at 1 second)
+        function extractVideoFrame(file) {
+            return new Promise((resolve) => {
+                const video = document.createElement('video');
+                video.src = URL.createObjectURL(file);
+                video.crossOrigin = 'anonymous';
+                video.currentTime = 1; 
+                video.muted = true;
+                video.playsInline = true;
+                
+                video.onseeked = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth || 640;
+                    canvas.height = video.videoHeight || 360;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const base64 = canvas.toDataURL('image/jpeg');
+                    resolve(base64);
+                };
+                
+                video.onerror = () => {
+                    resolve(null);
+                };
+            });
+        }
+
+        // File Reader for text code
+        function readTextFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsText(file);
+            });
+        }
+
+        function clearUploadedFile() {
+            appState.uploadedFileBase64 = null;
+            appState.uploadedFileType = null;
+            appState.uploadedFileName = '';
+            appState.uploadedFileContent = '';
+            document.getElementById("filePreviewContainer").classList.add("hidden");
+            document.getElementById("fileInput").value = "";
+        }
+
+        // Advanced Custom Parser for Markdown, Tables and Math equations
+        function formatMessageMarkdown(text) {
+            if (!text) return "";
+            
+            // Step 1: Prevent HTML injection (except our safe containers later)
+            let html = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            // Step 2: Render Markdown Code Blocks with beautifully styled copying capabilities
+            html = html.replace(/```(\w*)\n([\s\S]*?)```/g, function(match, lang, code) {
+                const uniqueId = 'code_' + Math.random().toString(36).substr(2, 9);
+                return `
+                <div class="my-4 rounded-2xl overflow-hidden border border-gronaBorder/80 shadow-sm">
+                    <div class="bg-gronaDark/95 text-gronaGray px-4 py-2 text-xs flex justify-between items-center font-mono">
+                        <span class="uppercase">${lang || 'code'}</span>
+                        <button onclick="copyCodeSnippet('${uniqueId}')" class="hover:text-white flex items-center gap-1 transition-all">
+                            <span class="material-symbols-rounded text-sm">content_copy</span> Sao chép
+                        </button>
+                    </div>
+                    <pre class="bg-gronaDark text-[#FAF9F6] p-4 text-xs overflow-x-auto font-mono"><code id="${uniqueId}">${code.trim()}</code></pre>
+                </div>`;
+            });
+
+            // Step 3: Inline code styling
+            html = html.replace(/`([^`\n]+)`/g, '<code class="bg-copilotSkin px-1.5 py-0.5 rounded text-xs font-mono border border-gronaBorder text-red-800">$1</code>');
+
+            // Step 4: Bold tags formatting (Làm mỏng font chữ in đậm, chuyển về font-medium mảnh mai)
+            html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-medium text-gronaDark">$1</strong>');
+
+            // Step 5: Render advanced tables
+            html = parseTables(html);
+
+            // Step 6: Handle clean line breaks
+            html = html.replace(/\n/g, '<br>');
+
+            return html;
+        }
+
+        // Custom Markdown Table Generator
+        function parseTables(text) {
+            const lines = text.split('\n');
+            let inTable = false;
+            let tableHtml = '';
+            const output = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (line.startsWith('|') && line.endsWith('|')) {
+                    if (!inTable) {
+                        inTable = true;
+                        tableHtml = '<div class="overflow-x-auto my-4 rounded-xl border border-gronaBorder bg-white shadow-sm"><table class="w-full text-left border-collapse text-xs">';
+                        
+                        // Check if next line is a divider
+                        const nextLine = lines[i+1] ? lines[i+1].trim() : '';
+                        const isHeader = nextLine.includes('|') && nextLine.includes('-') && !nextLine.match(/[a-zA-Z0-9]/);
+                        
+                        const cells = line.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+                        tableHtml += '<thead class="bg-copilotLight border-b border-gronaBorder"><tr>';
+                        cells.forEach(cell => {
+                            tableHtml += `<th class="p-3 font-medium text-gronaDark">${cell}</th>`;
+                        });
+                        tableHtml += '</tr></thead><tbody>';
+                        
+                        if (isHeader) {
+                            i++; // skip divider
+                        }
+                    } else {
+                        const cells = line.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+                        tableHtml += '<tr class="border-b border-gronaBorder/60 hover:bg-copilotSkin/30 last:border-none">';
+                        cells.forEach(cell => {
+                            tableHtml += `<td class="p-3 text-gronaDark/90 font-light">${cell}</td>`;
+                        });
+                        tableHtml += '</tr>';
+                    }
+                } else {
+                    if (inTable) {
+                        tableHtml += '</tbody></table></div>';
+                        output.push(tableHtml);
+                        inTable = false;
+                    }
+                    output.push(lines[i]);
+                }
+            }
+            if (inTable) {
+                tableHtml += '</tbody></table></div>';
+                output.push(tableHtml);
+            }
+            return output.join('\n');
+        }
+
+        // Clipboard Copy Code Helper
+        function copyCodeSnippet(id) {
+            const codeEl = document.getElementById(id);
+            if (!codeEl) return;
+            
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = codeEl.innerText || codeEl.textContent;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showNotification("Đã sao chép mã nguồn vào bộ nhớ tạm!", "content_copy");
+            } catch (err) {
+                showNotification("Không thể sao chép tự động!", "warning", true);
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Render current session conversations
+        function renderCurrentChat() {
+            const welcomeScreen = document.getElementById("welcomeScreen");
+            const messagesList = document.getElementById("messagesList");
+            const currentChat = appState.conversations[appState.currentConversationId];
+
+            if (!currentChat || currentChat.messages.length === 0) {
+                welcomeScreen.classList.remove("hidden");
+                messagesList.classList.add("hidden");
+                return;
+            }
+
+            welcomeScreen.classList.add("hidden");
+            messagesList.classList.remove("hidden");
+            messagesList.innerHTML = "";
+
+            currentChat.messages.forEach(msg => {
+                const messageDiv = document.createElement("div");
+                messageDiv.className = `flex items-start gap-4 animate-fade-in ${msg.role === 'user' ? 'justify-end' : ''}`;
+                
+                let processedContent = msg.content;
+                let attachedImageHtml = "";
+
+                // Multimodal input formatting parser
+                if (Array.isArray(msg.content)) {
+                    const textObj = msg.content.find(item => item.type === 'text');
+                    const imgObj = msg.content.find(item => item.type === 'image_url');
+                    processedContent = textObj ? textObj.text : "";
+                    
+                    if (imgObj && imgObj.image_url && imgObj.image_url.url) {
+                        attachedImageHtml = `<img src="${imgObj.image_url.url}" class="max-w-xs h-auto rounded-2xl mb-2 border border-gronaBorder/60 object-contain shadow-sm" alt="Ảnh đính kèm">`;
+                    }
+                }
+
+                let htmlBody = formatMessageMarkdown(processedContent);
+
+                if (msg.role === 'user') {
+                    messageDiv.innerHTML = `
+                        <div class="max-w-[80%] flex flex-col items-end">
+                            ${attachedImageHtml}
+                            <div class="bg-white border border-gronaBorder px-5 py-3.5 rounded-[24px] rounded-tr-sm text-sm text-gronaDark shadow-sm">
+                                <p class="whitespace-pre-wrap leading-relaxed font-light">${htmlBody}</p>
+                            </div>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-[#E5DEC9] border border-gronaBorder flex items-center justify-center text-gronaDark font-light text-xs shrink-0 shadow-sm">
+                            ME
+                        </div>
+                    `;
+                } else {
+                    messageDiv.innerHTML = `
+                        <div class="w-9 h-9 rounded-full bg-gronaDark flex items-center justify-center text-white shrink-0 shadow">
+                            <span class="material-symbols-rounded text-lg text-copilotSkin">unknown_5</span>
+                        </div>
+                        <div class="max-w-[80%] space-y-1 mt-1">
+                            <div class="text-[11px] font-medium text-gronaGray">Grona AI</div>
+                            <div class="bg-white border border-gronaBorder px-5 py-3.5 rounded-[24px] rounded-tl-sm text-sm text-gronaDark shadow-sm leading-relaxed prose">
+                                ${htmlBody}
+                            </div>
+                            <div class="flex items-center gap-2 pl-2 pt-1 text-gronaGray">
+                                <button onclick="copyMessageText(this)" class="hover:text-gronaDark text-[10px] flex items-center gap-1 transition-colors font-light" title="Sao chép câu trả lời">
+                                    <span class="material-symbols-rounded text-xs">content_copy</span> Sao chép
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+                messagesList.appendChild(messageDiv);
+                
+                // Trigger KaTeX rendering on math formulas
+                if (window.renderMathInElement) {
+                    window.renderMathInElement(messageDiv, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false},
+                            {left: '\\[', right: '\\]', display: true}
+                        ],
+                        throwOnError: false
+                    });
+                }
+            });
+
+            const chatArea = document.getElementById("chatArea");
+            chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: 'smooth' });
+        }
+
+        // Message copy helper
+        function copyMessageText(button) {
+            const container = button.closest('.max-w-\\[80\\%\\]').querySelector('.prose');
+            if (!container) return;
+
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = container.innerText || container.textContent;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showNotification("Đã sao chép câu trả lời vào bộ nhớ tạm!", "content_copy");
+            } catch (err) {
+                showNotification("Không thể sao chép tự động!", "warning", true);
+            }
+            
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Core messaging and API caller
+        async function sendMessage() {
+            if (appState.isGenerating) return;
+
+            const promptInput = document.getElementById("promptInput");
+            let promptText = promptInput.value.trim();
+            const attachedImage = appState.uploadedFileBase64;
+            const attachedFileType = appState.uploadedFileType;
+
+            if (!promptText && !attachedImage && !appState.uploadedFileContent) return;
+
+            appState.isGenerating = true;
+            document.getElementById("thinkingState").classList.remove("hidden");
+            
+            // Adjust input visual state
+            promptInput.value = "";
+            promptInput.style.height = 'auto';
+
+            // Ensure an active session exists
+            if (!appState.currentConversationId) {
+                const newId = 'conv_' + Date.now();
+                appState.conversations[newId] = {
+                    title: promptText ? (promptText.substring(0, 30) + '...') : `Tệp tin: ${appState.uploadedFileName}`,
+                    messages: [],
+                    createdAt: new Date().toISOString()
+                };
+                appState.currentConversationId = newId;
+            }
+
+            const currentChat = appState.conversations[appState.currentConversationId];
+
+            // Setup local file system additions
+            let finalPromptToSend = promptText;
+            if (attachedFileType === 'text' && appState.uploadedFileContent) {
+                finalPromptToSend = `[Nội dung tệp đính kèm: "${appState.uploadedFileName}"]\n\`\`\`\n${appState.uploadedFileContent}\n\`\`\`\n\nYêu cầu người dùng:\n${promptText || "Hãy phân tích nội dung tệp tin này giúp tôi."}`;
+            } else if (attachedFileType === 'video' && attachedImage) {
+                finalPromptToSend = `[Đây là khung hình được trích xuất từ video mà người dùng đã tải lên có tên: "${appState.uploadedFileName}"]\n\nYêu cầu người dùng:\n${promptText || "Hãy giúp tôi mô tả và phân tích video này dựa trên khung hình được trích xuất."}`;
+            }
+
+            // Build request message structure (Vision vs Normal Text)
+            let userMessageObj = {
+                role: 'user',
+                content: ""
+            };
+
+            if (attachedImage) {
+                userMessageObj.content = [
+                    {
+                        type: "text",
+                        text: finalPromptToSend
+                    },
+                    {
+                        type: "image_url",
+                        image_url: {
+                            url: attachedImage
+                        }
+                    }
+                ];
+            } else {
+                userMessageObj.content = finalPromptToSend;
+            }
+
+            // Save clean user visual node
+            currentChat.messages.push({
+                role: 'user',
+                content: attachedImage ? [
+                    { type: 'text', text: promptText || "Hãy phân tích dữ liệu đính kèm" },
+                    { type: 'image_url', image_url: { url: attachedImage } }
+                ] : finalPromptToSend
+            });
+            
+            renderCurrentChat();
+            clearUploadedFile();
+
+            // Prepare history payload for API
+            const apiMessages = [
+                { role: "system", content: SYSTEM_PROMPT }
+            ];
+
+            // Re-pack history safely
+            currentChat.messages.forEach(msg => {
+                apiMessages.push(msg);
+            });
+
+            try {
+                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${appState.apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL_NAME,
+                        messages: apiMessages,
+                        temperature: 0.7,
+                        max_tokens: 4096
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error?.message || "Lỗi phản hồi API");
+                }
+
+                const result = await response.json();
+                let assistantResponse = result.choices[0].message.content;
+
+                currentChat.messages.push({
+                    role: "assistant",
+                    content: assistantResponse
+                });
+
+                saveToLocalStorage();
+                renderCurrentChat();
+                renderChatHistory();
+
+            } catch (error) {
+                console.error("Fetch API error:", error);
+                showNotification(error.message || "Không thể kết nối với Groq. Hãy kiểm tra lại API Key!", "warning", true);
+                currentChat.messages.pop();
+                renderCurrentChat();
+            } finally {
+                appState.isGenerating = false;
+                document.getElementById("thinkingState").classList.add("hidden");
+            }
+        }
+
+        // Localstorage operations and histories
+        function saveToLocalStorage() {
+            localStorage.setItem("grona_conversations", JSON.stringify(appState.conversations));
+        }
+
+        function renderChatHistory() {
+            const container = document.getElementById("chatHistoryList");
+            const placeholder = document.getElementById("noHistoryPlaceholder");
+            
+            // Clear items but preserve placeholder and header
+            const items = container.querySelectorAll(".history-pill-item");
+            items.forEach(item => item.remove());
+
+            const keys = Object.keys(appState.conversations).sort((a, b) => {
+                return new Date(appState.conversations[b].createdAt) - new Date(appState.conversations[a].createdAt);
+            });
+
+            if (keys.length === 0) {
+                placeholder.classList.remove("hidden");
+                return;
+            }
+
+            placeholder.classList.add("hidden");
+
+            keys.forEach(key => {
+                const conv = appState.conversations[key];
+                const activeClass = appState.currentConversationId === key ? 'bg-gronaActive font-medium' : 'hover:bg-copilotLight';
+                
+                const div = document.createElement("div");
+                div.className = `history-pill-item flex items-center justify-between p-2.5 rounded-full text-xs transition-all cursor-pointer group ${activeClass}`;
+                div.onclick = (e) => {
+                    if(e.target.closest('.delete-conv-btn')) return;
+                    selectConversation(key);
+                };
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-2.5 truncate flex-1 pl-2 font-light">
+                        <span class="material-symbols-rounded text-base text-gronaGray">chat_bubble</span>
+                        <span class="truncate text-gronaDark">${conv.title}</span>
+                    </div>
+                    <button class="delete-conv-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-full hover:bg-gronaDark/10 text-gronaGray hover:text-red-700 transition-all shrink-0 mr-1 flex items-center justify-center" 
+                            onclick="deleteConversation('${key}', event)">
+                        <span class="material-symbols-rounded text-xs">delete</span>
+                    </button>
+                `;
+
+                container.appendChild(div);
+            });
+        }
+
+        function selectConversation(id) {
+            appState.currentConversationId = id;
+            renderCurrentChat();
+            renderChatHistory();
+            
+            const sidebar = document.getElementById("sidebar");
+            if (!sidebar.classList.contains("-translate-x-full")) {
+                toggleSidebar();
+            }
+        }
+
+        function startNewChat() {
+            appState.currentConversationId = null;
+            renderCurrentChat();
+            renderChatHistory();
+            document.getElementById("promptInput").focus();
+        }
+
+        function deleteConversation(id, event) {
+            event.stopPropagation();
+            if (confirm("Cậu chắc chắn muốn xóa cuộc trò chuyện này chứ?")) {
+                delete appState.conversations[id];
+                saveToLocalStorage();
+                
+                if (appState.currentConversationId === id) {
+                    appState.currentConversationId = null;
+                }
+                
+                renderCurrentChat();
+                renderChatHistory();
+                showNotification("Đã xóa cuộc hội thoại thành công!", "delete");
+            }
+        }
+
+        function clearCurrentChat() {
+            if (appState.currentConversationId) {
+                if (confirm("Xóa toàn bộ tin nhắn trong phiên trò chuyện này nhé?")) {
+                    appState.conversations[appState.currentConversationId].messages = [];
+                    saveToLocalStorage();
+                    renderCurrentChat();
+                    showNotification("Cuộc hội thoại đã được dọn sạch.", "delete");
+                }
+            } else {
+                showNotification("Bạn đang ở phiên trò chuyện rỗng!", "warning", true);
+            }
+        }
+
+        // API Key Modal controllers
+        function toggleApiKeyModal() {
+            const modal = document.getElementById("apiKeyModal");
+            modal.classList.toggle("hidden");
+        }
+
+        function toggleApiKeyVisibility() {
+            const field = document.getElementById("apiKeyInputField");
+            const icon = document.getElementById("eyeIcon");
+            if (field.type === "password") {
+                field.type = "text";
+                icon.innerText = "visibility";
+            } else {
+                field.type = "password";
+                icon.innerText = "visibility_off";
+            }
+        }
+
+        function updateApiKeyLabel() {
+            const label = document.getElementById("apiKeyStatusLabel");
+            const key = appState.apiKey;
+            if (key === DEFAULT_API_KEY) {
+                label.innerText = "Key mặc định (gsk_NqB0...txcN)";
+            } else {
+                label.innerText = key.substring(0, 10) + "..." + key.substring(key.length - 4);
+            }
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById("apiKeyInputField").value.trim();
+            if (!val) {
+                appState.apiKey = DEFAULT_API_KEY;
+                localStorage.removeItem("grona_api_key");
+                showNotification("Đã khôi phục API Key mặc định của hệ thống.", "key");
+            } else {
+                appState.apiKey = val;
+                localStorage.setItem("grona_api_key", val);
+                showNotification("Đã lưu API Key mới của bạn thành công!", "key");
+            }
+            updateApiKeyLabel();
+            toggleApiKeyModal();
+        }
+
+        // Upgrade premium simulated popup operations
+        function openUpgradeModal() {
+            document.getElementById("upgradeModal").classList.remove("hidden");
+        }
+
+        function closeUpgradeModal() {
+            document.getElementById("upgradeModal").classList.add("hidden");
+        }
+
+        function executeUpgradeSimulate() {
+            closeUpgradeModal();
+            showNotification("Cám ơn! Hệ thống đang xử lý nâng cấp tài khoản của bạn...", "sync");
+            setTimeout(() => {
+                showNotification("Chúc mừng! Bạn đã nâng cấp Premium thành công 🎉", "workspace_premium");
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
